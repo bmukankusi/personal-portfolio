@@ -16,17 +16,78 @@ class Profile(models.Model):
   updated_at = models.DateTimeField(auto_now=True)
 
   def __str__(self):
-    return self
+    return self.name
+
+class Skill(models.Model):
+  CATEGORY_CHOICES = [
+    ('Frontend', 'Frontend'),
+    ('Excel', 'Excel'),
+    ('Design', 'Design'),
+    ('Tools', 'Tools'),
+    ('Others', 'Others'),
+  ]
+  name = models.CharField(max_length=100)
+  category = models.CharField(max_length=100, choices=CATEGORY_CHOICES)
+  proficiency = models.IntegerField(default=50)
+  icon = models.CharField(max_length=50, blank=True)
+  order = models.IntegerField(default=0)
 
 
+  def __str__(self):
+    return f"{self.name} ({self.category})"
 
 
+  class Meta:
+    ordering = ['order', 'category', 'name']
+
+class Projects(models.Model):
+  title = models.CharField(max_length=200)
+  description = models.TextField()
+  technologies = models.CharField(max_length=500)
+  profile_image = models.ImageField(upload_to='projects/', blank=True, null=True)
+  github_url = models.URLField(blank=True)
+  live_url = models.URLField(blank=True)
+  featured = models.BooleanField(blank=True)
+  order = models.IntegerField(default=0)
+  created_at =  models.DateTimeField(auto_now_add=True)
+  updated_at = models.DateTimeField(auto_now=True)
+
+  def __str__(self):
+    return self.title
+  
+  class Meta:
+    ordering = ['-featured', 'order', '-created_at']
+    
 
 
+class Experience(models.Model):
+  company = models.CharField(max_length=200)
+  position = models.CharField(max_length=200)
+  description = models.TextField()
+  start_date =  models.DateField()
+  end_date = models.DateField(null=True, blank=True)
+  current = models.BooleanField(default=False)
+  company_logo = models.ImageField(upload_to='companies/', blank=True, null=True)
+
+  def __str__(self):
+    return f"{self.position} at {self.company}"
+
+  class Meta:
+      ordering = ['-start_date']
 
 
+class Contact(models.Model):
+  name = models.CharField(max_length=200)
+  email = models.EmailField()
+  subject = models.CharField(max_length=100, blank=True)
+  message = models.TextField()
+  created_at = models.DateTimeField(auto_now_add=True)
 
+  def __str__(self):
+    return f"{self.name} - {self.subject}"
 
+  class Meta:
+        ordering = ['-created_at']
 
 
 
